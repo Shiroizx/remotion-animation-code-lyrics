@@ -1,0 +1,2 @@
+Bunyi tombol (key_1..12, tab, enter) dibuat dengan earshot (https://github.com/Leonxlnx/earshot, lisensi MIT):
+bunyi dihitung oleh alat tersebut, bukan salinan rekaman.

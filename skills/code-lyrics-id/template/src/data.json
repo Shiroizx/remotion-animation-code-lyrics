@@ -1,0 +1,44 @@
+{
+  "project": "nightshift",
+  "file": "tonight.js",
+  "tab2": "memories.js",
+  "manifest": "package.json",
+  "badge": "JS",
+  "language": "JavaScript",
+  "title": "tonight.js — nightshift",
+  "crumb": ["nightshift", "tonight.js", "ƒ tonight"],
+  "audio": "",
+  "audioStart": 0,
+  "musicVolume": 0.6,
+  "outro": 3.8,
+  "header": [
+    "import { you } from \"memories\";",
+    "// status: waiting -> unread",
+    "async function tonight() {"
+  ],
+  "terminal": {
+    "log": [
+      ["galat", "brs 6: 'goodnight' tak dibalas"],
+      ["awas", "brs 7: menunggu terlalu lama"]
+    ],
+    "prompt": "~/nightshift → ",
+    "command": "node tonight.js",
+    "done": "✓ selesai — kamu tetap di sini"
+  },
+  "lines": [
+    {"code": "city.lights(are_fading);", "start": 3.6, "end": 6.2, "indent": 2},
+    {"code": "// and i keep your side warm", "start": 6.3, "end": 9.0, "indent": 2},
+    {
+      "code": "return \"goodnight\";",
+      "start": 9.6,
+      "end": 12.4,
+      "indent": 4,
+      "wide": true,
+      "error": "goodnight",
+      "hint": "galat: tak dibalas",
+      "tab": {"word": "goodnight", "options": [["stay", "deprecated"], ["goodnight", "Forever"], ["later", "never"]], "pick": 1}
+    },
+    {"code": "await call(me.back);", "start": 14.0, "end": 16.8, "indent": 2, "error": "call", "hint": "awas: menunggu", "tip": "call(back?: boolean): Promise"},
+    {"code": "  .one_more_time();", "start": 16.9, "end": 19.4, "indent": 2, "mark": "one_more"}
+  ]
+}
