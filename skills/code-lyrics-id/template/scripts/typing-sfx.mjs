@@ -38,7 +38,7 @@ lines.forEach((line, i) => {
     if (u.tab) {
       // bunyi pelan tiap sorotan pindah, lalu bunyi Tab
       for (const at of moveTimes(u.at, line.tab.pick)) events.push([at, 'key_2', 0.4]);
-      events.push([u.at, 'tab', 0.9]);
+      events.push([u.at, 'tab', 0.7]);
     } else if (u.step) {
       type(u, line.code);
     }
@@ -92,7 +92,8 @@ for (const [at, name, volume] of events) {
 
 let top = 0;
 for (const channel of mix) for (const v of channel) top = Math.max(top, Math.abs(v));
-const gain = top > 0.45 ? 0.45 / top : 1;
+// puncak bunyi ketik dijaga pelan agar tidak menutupi lagu
+const gain = top > 0.2 ? 0.2 / top : 1;
 
 const wav = Buffer.alloc(44 + length * 4);
 wav.write('RIFF', 0);

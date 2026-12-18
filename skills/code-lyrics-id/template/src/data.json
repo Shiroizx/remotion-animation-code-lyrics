@@ -1,4 +1,5 @@
 {
+  "ui": "id",
   "project": "nightshift",
   "file": "tonight.js",
   "tab2": "memories.js",
@@ -26,8 +27,20 @@
     "done": "✓ selesai — kamu tetap di sini"
   },
   "lines": [
-    {"code": "city.lights(are_fading);", "start": 3.6, "end": 6.2, "indent": 2},
-    {"code": "// and i keep your side warm", "start": 6.3, "end": 9.0, "indent": 2},
+    {
+      "code": "city.lights(are_fading);",
+      "start": 3.6,
+      "end": 6.2,
+      "indent": 2,
+      "words": [["city.", 3.6, 4.3], ["lights(", 4.3, 5.0], ["are_fading);", 5.0, 6.2]]
+    },
+    {
+      "code": "// iiii keep your side warm",
+      "start": 6.3,
+      "end": 9.0,
+      "indent": 2,
+      "words": [["// ", 6.3, 6.4], ["iiii ", 6.4, 7.6], ["keep ", 7.6, 8.0], ["your ", 8.0, 8.3], ["side ", 8.3, 8.6], ["warm", 8.6, 9.0]]
+    },
     {
       "code": "return \"goodnight\";",
       "start": 9.6,
@@ -36,7 +49,8 @@
       "wide": true,
       "error": "goodnight",
       "hint": "galat: tak dibalas",
-      "tab": {"word": "goodnight", "options": [["stay", "deprecated"], ["goodnight", "Forever"], ["later", "never"]], "pick": 1}
+      "tab": {"word": "goodnight", "options": [["stay", "deprecated"], ["goodnight", "Forever"], ["later", "never"]], "pick": 1},
+      "words": [["return \"", 9.6, 10.4], ["goodnight", 11.0, 11.4], ["\";", 11.5, 11.8]]
     },
     {"code": "await call(me.back);", "start": 14.0, "end": 16.8, "indent": 2, "error": "call", "hint": "awas: menunggu", "tip": "call(back?: boolean): Promise"},
     {"code": "  .one_more_time();", "start": 16.9, "end": 19.4, "indent": 2, "mark": "one_more"}

@@ -1,7 +1,7 @@
 import {Easing, interpolate} from 'remotion';
 import {CHAR, ROW} from './CodeLine';
 import data from './data.json';
-import {shownAt, smoothAt, Tab, unitsOf} from './reveal';
+import {shownAt, smoothAt, Sung, Tab, unitsOf} from './reveal';
 
 export type Line = {
   code: string;
@@ -14,6 +14,7 @@ export type Line = {
   tip?: string; // tooltip tanda tangan fungsi di atas kursor
   tab?: Tab; // satu kata yang dipilih dari daftar saran lalu di-Tab
   wide?: boolean; // kamera mundur melihat seluruh file di akhir baris ini
+  words?: Sung[]; // waktu per kata, agar ketikan mengikuti nyanyian
 };
 export const lines = data.lines as Line[];
 export const HEAD = data.header.length; // baris pembuka yang sudah tertulis
@@ -26,7 +27,7 @@ export const PROMPT_Y = TERM_TOP + TERM.tabs + data.terminal.log.length * TERM.l
 export const STATUS_TOP = PROMPT_Y + TERM.line * 2 + 30;
 export const WIN = {left: -500, top: -326, bottom: STATUS_TOP + 64};
 
-export const UNITS = lines.map((l) => unitsOf(l.code, l.start, l.end, l.tab?.word));
+export const UNITS = lines.map((l) => unitsOf(l.code, l.start, l.end, l.tab?.word, l.words));
 export const COMMAND_UNITS = [
   // perintah panjang diketik lebih cepat agar selesai sebelum Enter
   {from: 0, to: data.terminal.command.length, at: LAST + 0.6, step: Math.min(0.07, 0.95 / data.terminal.command.length)},

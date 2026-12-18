@@ -17,8 +17,22 @@ const ease = Easing.bezier(0.35, 0, 0.35, 1);
 // Irama sedikit tidak rata, seperti jari sungguhan.
 export const letterAt = (u: Unit, k: number) => u.at + k * u.step + (u.step && !u.tab ? (((u.from + k) * 7) % 5) * 0.006 : 0);
 
-export const unitsOf = (code: string, start: number, end: number, word?: string): Unit[] => {
+// [potongan kode, detik mulai dinyanyikan, detik selesai]
+export type Sung = [string, number, number];
+
+export const unitsOf = (code: string, start: number, end: number, word?: string, words?: Sung[]): Unit[] => {
   const lead = code.length - code.trimStart().length;
+  if (words) {
+    // tiap potongan diketik selama katanya dinyanyikan
+    const sung: Unit[] = lead ? [{from: 0, to: lead, at: words[0][1], step: 0}] : [];
+    let from = lead;
+    for (const [text, at, until] of words) {
+      const tab = text === word;
+      sung.push({from, to: from + text.length, at, step: tab ? 0.025 : Math.max(0.03, (until - at) / text.length), tab});
+      from += text.length;
+    }
+    return sung;
+  }
   const units: Unit[] = lead ? [{from: 0, to: lead, at: start, step: 0}] : [];
   const step = Math.min(SLOWEST, Math.max(FASTEST, ((end - start) * 0.8) / (code.length - lead)));
   const run = (from: number, to: number, at: number) => {

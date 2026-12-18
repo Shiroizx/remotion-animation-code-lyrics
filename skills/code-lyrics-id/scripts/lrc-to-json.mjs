@@ -28,7 +28,9 @@ if (text.includes('-->')) {
   }
 } else {
   const marks = [...text.matchAll(/^\[(\d+:\d+(?:\.\d+)?)\](.*)$/gm)].map((m) => ({t: sec(m[1]), words: m[2].trim()}));
-  marks.forEach((m, i) => {
+  // Berhenti di penanda pertama yang melewati --sampai: sebagian .lrc menaruh baris tumpang tindih sesudahnya.
+  const cut = to ? marks.findIndex((m) => m.t >= sec(to)) : -1;
+  (cut < 0 ? marks : marks.slice(0, cut + 1)).forEach((m, i) => {
     if (!m.words) return; // baris kosong = penanda akhir baris sebelumnya
     const next = marks[i + 1]?.t ?? m.t + 4;
     lines.push({start: m.t, end: Math.min(next - 0.05, m.t + 6), words: m.words});
@@ -51,4 +53,5 @@ base.lines = lines.map((l) => ({
 writeFileSync(out, JSON.stringify(base, null, 2) + '\n');
 console.log(`${base.lines.length} baris ditulis ke ${out}, potongan mulai detik ${base.audioStart} dari lagu.`);
 console.log('Ubah komentar lirik menjadi kode (baris panjang dipecah dua).');
+if (lines.some((l, i) => i && l.start < lines[i - 1].start)) console.log('AWAS: waktu di lirik tidak berurutan, periksa baris yang tumpang tindih.');
 if (base.lines[0].start < 2) console.log('AWAS: baris pertama mulai sebelum detik 2, pengantar jadi sangat singkat. Majukan --dari.');

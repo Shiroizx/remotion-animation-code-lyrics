@@ -3,11 +3,15 @@
   "private": true,
   "scripts": {
     "sfx": "node scripts/typing-sfx.mjs",
-    "predev": "npm run sfx",
+    "cover": "node scripts/cover-blur.mjs",
+    "siapkan": "npm run sfx && npm run cover",
+    "predev": "npm run siapkan",
     "dev": "remotion studio",
-    "prerender": "npm run sfx",
+    "prerender": "npm run siapkan",
     "render": "remotion render Lyrics out/video.mp4",
-    "prerender:cek": "npm run sfx",
+    "prerender:gpu": "npm run siapkan",
+    "render:gpu": "remotion render Lyrics out/video.mp4 --gl=angle --hardware-acceleration=if-possible --video-bitrate=12M",
+    "prerender:cek": "npm run siapkan",
     "render:cek": "remotion render Lyrics out/cek.mp4 --scale=0.5 --crf=28",
     "typecheck": "tsc --noEmit"
   },

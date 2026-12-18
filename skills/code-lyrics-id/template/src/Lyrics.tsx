@@ -1,12 +1,14 @@
 import {loadFont} from '@remotion/google-fonts/JetBrainsMono';
-import {AbsoluteFill, Audio, interpolate, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, Audio, Easing, interpolate, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {Background} from './Background';
 import {activeAt, clamp, HEAD, indentOf, LAST, lerp, Line, lines, ramp, UNITS, view} from './camera';
 import {LEAD, moveTimes, shownAt, Unit} from './reveal';
 import {Explorer, Frame, Header, Minimap, Terminal} from './Chrome';
 import {CHAR, CodeLine, ROW, SIZE} from './CodeLine';
 import data from './data.json';
+import {CARD_AT, EndCard, hasCard} from './EndCard';
 import {tokenize} from './syntax';
+import {cover, hintText, isWarn, T} from './ui';
 
 const {fontFamily} = loadFont('normal', {weights: ['400', '700', '800'], subsets: ['latin']});
 loadFont('italic', {weights: ['400', '800'], subsets: ['latin']});
@@ -126,14 +128,15 @@ export const Lyrics: React.FC = () => {
   const focusRow = HEAD + cam.focus;
   const terminalView = dive * (1 - out);
   const accent = inkAt(lines[active], shownAt(UNITS[active], t));
+  const card = hasCard ? ramp(t, CARD_AT - 0.2, CARD_AT + 0.7) : 0; // editor meredup di balik kartu penutup
   const music = data.musicVolume; // di bawah 1 agar bunyi ketik terdengar dan campuran tidak pecah
 
   return (
     <AbsoluteFill style={{fontFamily, fontWeight: 800, fontSize: SIZE, overflow: 'hidden'}}>
-      {data.audio ? <Audio src={staticFile(data.audio)} trimBefore={Math.round(data.audioStart * fps)} volume={(f) => interpolate(f / fps, [LAST + 0.1, LAST + 0.6], [music, 0], clamp)} /> : null}
+      {data.audio ? <Audio src={staticFile(data.audio)} trimBefore={Math.round(data.audioStart * fps)} volume={(f) => interpolate(f / fps, [LAST + 0.3, LAST + data.outro - 0.2], [music, 0], {...clamp, easing: Easing.inOut(Easing.sin)})} /> : null}
       <Audio src={staticFile('typing.wav')} />
       <Background t={t} accent={accent} />
-      <AbsoluteFill style={{filter: smear > 0.3 ? `blur(${smear}px)` : undefined}}>
+      <AbsoluteFill style={{filter: smear > 0.3 || card > 0 ? `blur(${smear + card * 18}px)` : undefined, opacity: 1 - card * 0.88}}>
         <AbsoluteFill style={{perspective: 1600, perspectiveOrigin: '50% 49%'}}>
           <div
             style={{
@@ -165,7 +168,7 @@ export const Lyrics: React.FC = () => {
                 const shown = shownAt(units, t);
                 const here = Math.max(0, 1 - Math.abs(cam.focus - i)) * (1 - dive);
                 const indent = indentOf(l);
-                const warn = !!l.hint?.startsWith('awas');
+                const warn = !!l.hint && isWarn(l.hint);
                 const cursorX = (indent + shown) * CHAR + 5;
                 const blink = (t >= l.start && t < l.end) || Math.floor(t * 2) % 2 === 0;
                 // Tab: daftar pilihan terbuka, sorotan turun ke kata yang benar, lalu Tab ditekan
@@ -201,14 +204,14 @@ export const Lyrics: React.FC = () => {
                     )}
                     {isActive && blink && <Cursor left={cursorX} color={inkAt(l, shown)} opacity={(1 - dive) * (1 - w)} />}
                     {l.tip && isActive && shown > l.code.length * 0.45 && t < l.end + 0.2 && (
-                      <div style={{position: 'absolute', zIndex: 2, left: cursorX - 420, top: -ROW + 4, padding: '0 22px', fontSize: 34, lineHeight: '66px', borderRadius: 10, border: '2px solid #b9b2de', background: 'rgba(16,11,32,.97)', color: '#fff1dc', boxShadow: '0 20px 40px #000c'}}>
+                      <div style={{position: 'absolute', zIndex: 2, left: cursorX - Math.max(330, Math.round(l.tip.length * 20.4) - 110), top: -ROW + 4, padding: '0 22px', fontSize: 34, lineHeight: '66px', borderRadius: 10, border: '2px solid #b9b2de', background: 'rgba(16,11,32,.97)', color: '#fff1dc', boxShadow: '0 20px 40px #000c'}}>
                         {l.tip}
                       </div>
                     )}
                     {l.hint && (
                       <span style={{position: 'absolute', left: (indent + l.code.length) * CHAR + 62, top: 9, display: 'flex', alignItems: 'center', gap: 16, padding: '0 24px', fontSize: 34, lineHeight: '64px', borderRadius: 12, color: warn ? '#2a1c00' : '#fff', background: warn ? '#e8a80c' : '#e0331f', boxShadow: `0 0 34px ${warn ? '#e8a80c' : '#e0331f'}`, opacity: ramp(t, l.end, l.end + 0.3)}}>
                         <span style={{width: 32, height: 32, borderRadius: 16, border: '4px solid currentColor', boxSizing: 'border-box', fontSize: 24, lineHeight: '22px', textAlign: 'center'}}>{warn ? '!' : '×'}</span>
-                        {l.hint}
+                        {hintText(l.hint)}
                       </span>
                     )}
                     {picking && (
@@ -220,7 +223,7 @@ export const Lyrics: React.FC = () => {
                           </div>
                         ))}
                         <div style={{display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 16, padding: '8px 10px 4px', borderTop: '2px solid #2d2550', marginTop: 8, fontSize: 28, fontWeight: 400, color: '#8b83ad'}}>
-                          <span>↑↓ pilih</span>
+                          <span>{T.select}</span>
                           <span style={{padding: '0 22px', lineHeight: '46px', borderRadius: 8, border: `3px solid ${pressed ? '#ffc41f' : '#b9b2de'}`, borderBottomWidth: pressed ? 3 : 8, background: pressed ? '#ffc41f' : '#161128', color: pressed ? '#2a1c00' : '#fff3dd', fontWeight: 800, boxShadow: pressed ? '0 0 36px #ffc41f' : 'none', transform: `translateY(${pressed ? 5 : 0}px)`}}>Tab ⇥</span>
                         </div>
                       </div>
@@ -236,7 +239,8 @@ export const Lyrics: React.FC = () => {
           </div>
         </AbsoluteFill>
       </AbsoluteFill>
-      <AbsoluteFill style={{background: 'radial-gradient(ellipse 95% 60% at 50% 52%, transparent 45%, rgba(0,0,0,.82) 100%)', opacity: lerp(1, 0.4, w)}} />
+      <AbsoluteFill style={{background: `radial-gradient(ellipse 95% 60% at 50% 52%, transparent 45%, ${cover ? 'rgba(4,6,28,.6)' : 'rgba(0,0,0,.82)'} 100%)`, opacity: lerp(1, 0.4, w)}} />
+      <EndCard t={t} />
     </AbsoluteFill>
   );
 };

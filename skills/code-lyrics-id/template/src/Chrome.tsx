@@ -3,6 +3,7 @@ import {Letters, Rise, ROW} from './CodeLine';
 import {COMMAND_UNITS, commandShown, contentRight, HEAD, LAST, lines, PROMPT_Y, ramp, STATUS_TOP, TERM, TERM_TOP, WIN} from './camera';
 import data from './data.json';
 import {tokenize} from './syntax';
+import {cover, errorCount, isError, isWarn, levelWord, T, warningCount} from './ui';
 
 const RIGHT = contentRight(lines.length - 1) + 190;
 const GOLD = '#e8a80c';
@@ -12,7 +13,7 @@ const Badge: React.FC = () => (
 );
 
 export const Frame: React.FC = () => (
-  <div style={{position: 'absolute', left: WIN.left, top: WIN.top, width: RIGHT - WIN.left, height: WIN.bottom - WIN.top, borderRadius: 30, background: 'rgba(10,7,20,.72)', border: '2px solid rgba(180,168,230,.2)', boxShadow: '0 60px 140px #000'}}>
+  <div style={{position: 'absolute', left: WIN.left, top: WIN.top, width: RIGHT - WIN.left, height: WIN.bottom - WIN.top, borderRadius: 30, background: cover ? 'rgba(10,10,36,.42)' : 'rgba(10,7,20,.72)', border: '2px solid rgba(180,168,230,.2)', boxShadow: '0 60px 140px #000'}}>
     <div style={{height: 76, borderRadius: '30px 30px 0 0', background: 'rgba(130,120,170,.16)', display: 'flex', alignItems: 'center', gap: 18, padding: '0 30px'}}>
       {['#ff5f57', '#febc2e', '#28c840'].map((c) => (
         <span key={c} style={{width: 24, height: 24, borderRadius: 12, background: c}} />
@@ -50,7 +51,7 @@ const FILES = [`▾ ${data.project}`, '  ▾ src', `    ${data.file}`, `    ${da
 
 export const Explorer: React.FC = () => (
   <div style={{position: 'absolute', left: WIN.left + 20, top: -140, width: 290, fontSize: 27, fontWeight: 400, lineHeight: '54px', color: '#8b85a8', borderRight: '2px solid rgba(180,168,230,.14)', height: STATUS_TOP + 140}}>
-    <div style={{fontSize: 22, opacity: 0.6}}>PENJELAJAH</div>
+    <div style={{fontSize: 22, opacity: 0.6}}>{T.explorer}</div>
     {FILES.map((f) => (
       <div key={f} style={f.trim() === data.file ? {background: 'rgba(232,168,12,.22)', color: '#ffe3a0'} : undefined}>
         {f}
@@ -79,7 +80,7 @@ export const Terminal: React.FC<{t: number; dive: number}> = ({t, dive}) => {
   return (
     <div style={{opacity: appear, fontSize: TERM.size, lineHeight: `${TERM.line}px`, fontWeight: 700}}>
       <div style={{position: 'absolute', top: TERM_TOP, left: TERM.left, width: RIGHT - TERM.left - 30, borderTop: '2px solid rgba(180,168,230,.28)', display: 'flex', gap: 60, fontSize: 32, lineHeight: '74px', color: '#837da2'}}>
-        {['MASALAH', 'KELUARAN', 'TERMINAL', 'KONSOL'].map((tab) => (
+        {T.panels.map((tab) => (
           <span key={tab} style={tab === 'TERMINAL' ? {color: '#fff3dd', borderBottom: `5px solid ${GOLD}`} : undefined}>
             {tab}
           </span>
@@ -88,7 +89,7 @@ export const Terminal: React.FC<{t: number; dive: number}> = ({t, dive}) => {
       {log.map(([level, text], i) => (
         <div key={i} style={{position: 'absolute', top: TERM_TOP + TERM.tabs + i * TERM.line, left: TERM.left, color: '#efe9ff'}}>
           <Rise at={LAST + 0.2 + i * 0.14} t={t}>
-            <span style={{color: level === 'galat' ? '#ff5a36' : '#ffc41f', textShadow: '0 0 16px currentColor'}}>{level.padEnd(6)}</span>
+            <span style={{color: isWarn(level) ? '#ffc41f' : '#ff5a36', textShadow: '0 0 16px currentColor'}}>{levelWord(level).padEnd(T.levelWidth)}</span>
             {text}
           </Rise>
         </div>
@@ -108,11 +109,11 @@ export const Terminal: React.FC<{t: number; dive: number}> = ({t, dive}) => {
         </Rise>
       </div>
       <div style={{position: 'absolute', top: STATUS_TOP, left: WIN.left, width: RIGHT - WIN.left, height: 64, borderRadius: '0 0 30px 30px', background: GOLD, color: '#2a1c00', fontSize: 30, lineHeight: '64px', display: 'flex', gap: 60, padding: '0 36px', boxSizing: 'border-box'}}>
-        <span>⎇ utama</span>
-        <span>{lines.filter((l) => l.hint?.startsWith('galat')).length} galat</span>
-        <span>{lines.filter((l) => l.hint?.startsWith('awas')).length} peringatan</span>
+        <span>⎇ {T.branch}</span>
+        <span>{errorCount(lines.filter((l) => l.hint && isError(l.hint)).length)}</span>
+        <span>{warningCount(lines.filter((l) => l.hint && isWarn(l.hint)).length)}</span>
         <span style={{flex: 1, textAlign: 'right'}}>
-          Brs {HEAD + lines.length}, Kol {Math.round(lines[lines.length - 1].code.length + 1)} · UTF-8 · {data.language}
+          {T.position(HEAD + lines.length, lines[lines.length - 1].code.length + 1)} · UTF-8 · {data.language}
         </span>
       </div>
     </div>
