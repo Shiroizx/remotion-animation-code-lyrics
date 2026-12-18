@@ -1,0 +1,2 @@
+The key sounds (key_1..12, tab, enter) were made with earshot (https://github.com/Leonxlnx/earshot, MIT license):
+they are computed by that tool, not copies of recordings.

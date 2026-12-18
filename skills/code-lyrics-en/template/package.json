@@ -1,0 +1,30 @@
+{
+  "name": "code-lyrics-video",
+  "private": true,
+  "scripts": {
+    "sfx": "node scripts/typing-sfx.mjs",
+    "cover": "node scripts/cover-blur.mjs",
+    "assets": "npm run sfx && npm run cover",
+    "predev": "npm run assets",
+    "dev": "remotion studio",
+    "prerender": "npm run assets",
+    "render": "remotion render Lyrics out/video.mp4",
+    "prerender:gpu": "npm run assets",
+    "render:gpu": "remotion render Lyrics out/video.mp4 --gl=angle --hardware-acceleration=if-possible --video-bitrate=12M",
+    "prerender:preview": "npm run assets",
+    "render:preview": "remotion render Lyrics out/preview.mp4 --scale=0.5 --crf=28",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.550",
+    "@remotion/google-fonts": "4.0.550",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.550"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "esbuild": "0.28.1",
+    "typescript": "^5"
+  }
+}

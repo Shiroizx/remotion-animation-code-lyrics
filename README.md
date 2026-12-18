@@ -1,23 +1,38 @@
-# Remotion Animasi Code Lyrics
+# Remotion Code Lyrics Animation
 
-AI Agent Skill untuk membuat video lirik bergaya kode di editor 3D (9:16, 30 fps).
+AI agent skills for making code-style lyric videos in a 3D editor (9:16, 30 fps).
 
-- Huruf diketik satu per satu, mengikuti nyanyian per kata
-- Deep glow, kamera yang selalu bergerak, Tab autocomplete untuk kata kunci
-- Bunyi keyboard yang sinkron dan penutup terminal
-- Opsional: background berputar dari sampul album dan kartu judul lagu
-- Tampilan editor bahasa Indonesia atau Inggris; kode JavaScript, TypeScript, Rust, atau Python
+- Letters typed one by one, following the singing word by word
+- Deep glow, an always-moving camera, Tab autocomplete for key words
+- Synced keyboard sounds and a terminal outro
+- Optional rotating background from the album art, plus a song title card
+- JavaScript, TypeScript, Rust or Python code
 
-Skill: [`code-lyrics-id`](skills/code-lyrics-id/SKILL.md)
+| Skill | Instructions | Editor UI |
+|---|---|---|
+| [`code-lyrics-en`](skills/code-lyrics-en/SKILL.md) | English | English (default) or Indonesian |
+| [`code-lyrics-id`](skills/code-lyrics-id/SKILL.md) | Bahasa Indonesia | Indonesian (default) or English |
+
+## Install
+
+```bash
+npx skills add Shiroizx/remotion-animation-code-lyrics -g -s code-lyrics-en -y
+```
+
+Try the template directly:
+
+```bash
+cd skills/code-lyrics-en/template && npm install && npm run dev
+```
+
+Songs, lyrics and album art are not included. Use only what you have the right to use.
+
+## Bahasa Indonesia
+
+Skill untuk membuat video lirik bergaya kode. Versi bahasa Indonesia:
 
 ```bash
 npx skills add Shiroizx/remotion-animation-code-lyrics -g -s code-lyrics-id -y
-```
-
-Coba template langsung:
-
-```bash
-cd skills/code-lyrics-id/template && npm install && npm run dev
 ```
 
 Lagu, lirik, dan sampul album tidak disertakan. Pakai hanya yang boleh Anda gunakan.
